@@ -1,4 +1,4 @@
-.PHONY: data test sanity detect benchmark benchmark-full benchmark-smoke backend-data backend-run backend-test
+.PHONY: data test sanity detect benchmark benchmark-full benchmark-smoke backend-data backend-run backend-test frontend-install frontend-dev frontend-test frontend-typecheck frontend-build
 PY ?= python
 
 data:        ## download HPO files and build ml/data/processed/*
@@ -32,3 +32,18 @@ backend-run: ## start the API on http://localhost:8000 (docs at /docs)
 
 backend-test: ## backend tests (HTTP tests need fastapi + httpx)
 	cd backend && $(PY) -m pytest -q
+
+frontend-install: ## install web app dependencies (needs network; about 0.5-1 GB)
+	cd frontend && npm install
+
+frontend-dev: ## http://localhost:3000 (start the API first: make backend-run)
+	cd frontend && npm run dev
+
+frontend-test: ## logic tests (Node >= 22.6)
+	cd frontend && npm test
+
+frontend-typecheck:
+	cd frontend && npm run typecheck
+
+frontend-build:
+	cd frontend && npm run build

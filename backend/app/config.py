@@ -1,7 +1,7 @@
 """Settings from environment variables (no secrets exist in this project; all values are safe defaults).
 
 DATA_DIR              folder with clusters.json, terms.json, ... (default: backend/data)
-CORS_ORIGINS          comma-separated allowed browser origins (default: http://localhost:3000)
+CORS_ORIGINS          comma-separated allowed browser origins (default: http://localhost:3000 and http://127.0.0.1:3000)
 CORS_ORIGIN_REGEX     optional regex for extra origins, e.g. Vercel previews: https://phenopattern-.*\\.vercel\\.app
 RATE_DEFAULT_PER_MIN  requests per IP per minute for data endpoints (default 120)
 RATE_SEARCH_PER_MIN   autosuggest (called while typing) (default 180)
@@ -44,7 +44,7 @@ def _int(env: Mapping[str, str], name: str, default: int, lo: int = 1, hi: int =
 @dataclass(frozen=True)
 class Settings:
     data_dir: Path = DEFAULT_DATA_DIR
-    cors_origins: tuple[str, ...] = ("http://localhost:3000",)
+    cors_origins: tuple[str, ...] = ("http://localhost:3000", "http://127.0.0.1:3000")
     cors_origin_regex: str | None = None
     rate_default_per_min: int = 120
     rate_search_per_min: int = 180
@@ -55,7 +55,7 @@ class Settings:
     @classmethod
     def from_env(cls, env: Mapping[str, str] | None = None) -> "Settings":
         env = os.environ if env is None else env
-        origins = _csv(env.get("CORS_ORIGINS", "")) or ("http://localhost:3000",)
+        origins = _csv(env.get("CORS_ORIGINS", "")) or ("http://localhost:3000", "http://127.0.0.1:3000")
         if "*" in origins:
             raise ValueError("CORS_ORIGINS must list explicit origins; '*' is not allowed")
         return cls(

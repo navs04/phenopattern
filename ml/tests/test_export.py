@@ -78,3 +78,21 @@ def test_backend_files_are_written_and_consistent(tmp_path):
     for t in terms["terms"]:                              # parents stay inside the slim ontology (ancestor chains intact)
         assert all(p in ids for p in t["parents"])
     assert set(terms["terms"][0]) == {"id", "name", "synonyms", "parents"}
+
+
+def test_planted_status_is_consistent_and_distinguishes_near_misses():
+    cohort, res = planted()
+    for m in match_planted(res, cohort):
+        if m["recovered"]:
+            assert m["status"] == "recovered" and m["matched_cluster"] and m["found_as_cluster"]
+        elif m["found_as_cluster"]:
+            assert m["status"] == "found_not_significant" and m["matched_cluster"] is None and 0 < m["found_q_value"] <= 1
+        else:
+            assert m["status"] == "not_found" and m["found_q_value"] is None
+    from copy import deepcopy
+    none_sig = deepcopy(res)
+    for c in none_sig.clusters:
+        c.significant = False
+    statuses = {m["status"] for m in match_planted(none_sig, cohort)}
+    assert statuses <= {"found_not_significant", "not_found"} and "found_not_significant" in statuses
+    assert all(m["found_q_value"] is not None for m in match_planted(none_sig, cohort) if m["status"] == "found_not_significant")

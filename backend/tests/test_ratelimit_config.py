@@ -76,7 +76,7 @@ def test_client_ip_ignores_forwarded_header_unless_trusted():
 
 def test_settings_defaults_and_parsing(tmp_path):
     s = Settings.from_env({})
-    assert s.cors_origins == ("http://localhost:3000",) and s.rate_match_per_min == 20 and not s.trust_proxy_headers
+    assert s.cors_origins == ("http://localhost:3000", "http://127.0.0.1:3000") and s.rate_match_per_min == 20 and not s.trust_proxy_headers
     s = Settings.from_env({"CORS_ORIGINS": "https://a.example, https://b.example", "RATE_MATCH_PER_MIN": "5",
                            "TRUST_PROXY_HEADERS": "TRUE", "DATA_DIR": str(tmp_path), "CORS_ORIGIN_REGEX": "https://x-.*"})
     assert s.cors_origins == ("https://a.example", "https://b.example") and s.rate_match_per_min == 5

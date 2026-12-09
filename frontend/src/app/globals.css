@@ -1,0 +1,177 @@
+@import "tailwindcss";
+
+/* Class-based dark mode: <html class="dark"> (set before first paint by a tiny script in layout.tsx). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ------------------------------------------------------------------
+   DESIGN TOKENS. Colours are semantic and switch with the theme.
+   tests/tokens.test.ts re-checks WCAG AA contrast of the pairs below.
+   ------------------------------------------------------------------ */
+:root {
+  --background: #f6f8fb;
+  --foreground: #0f172a;
+  --card: #ffffff;
+  --muted: #eef2f7;
+  --muted-foreground: #475569;
+  --border: #dbe3ec;
+  --primary: #0e7169; /* teal */
+  --primary-foreground: #ffffff;
+  --secondary: #4338ca; /* indigo */
+  --secondary-foreground: #ffffff;
+  --ring: #0d9488;
+  --success: #047350;
+  --warning: #92400e;
+  --danger: #b91c1c;
+  --glass: rgb(255 255 255 / 0.72);
+  --shadow-rgb: 15 23 42;
+}
+
+.dark {
+  --background: #0a1120;
+  --foreground: #e8eef7;
+  --card: #111a2e;
+  --muted: #17233b;
+  --muted-foreground: #9fb0c8;
+  --border: #26344f;
+  --primary: #2dd4bf;
+  --primary-foreground: #052e2b;
+  --secondary: #a5b4fc;
+  --secondary-foreground: #1e1b4b;
+  --ring: #5eead4;
+  --success: #34d399;
+  --warning: #fbbf24;
+  --danger: #f87171;
+  --glass: rgb(17 26 46 / 0.72);
+  --shadow-rgb: 0 0 0;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-ring: var(--ring);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
+
+  /* layered soft shadows */
+  --shadow-soft: 0 1px 2px rgb(var(--shadow-rgb) / 0.05), 0 4px 12px rgb(var(--shadow-rgb) / 0.06),
+    0 16px 32px rgb(var(--shadow-rgb) / 0.07);
+  --shadow-lift: 0 2px 4px rgb(var(--shadow-rgb) / 0.06), 0 10px 24px rgb(var(--shadow-rgb) / 0.1),
+    0 28px 56px rgb(var(--shadow-rgb) / 0.12);
+}
+
+/* ------------------------------------------------------------------ base */
+html {
+  scroll-behavior: smooth;
+}
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans, system-ui), sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+::selection {
+  background: color-mix(in srgb, var(--primary) 30%, transparent);
+}
+
+/* skip link: visible only when focused */
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -4rem;
+  z-index: 100;
+  padding: 0.6rem 1rem;
+  border-radius: 0.75rem;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-weight: 600;
+}
+.skip-link:focus {
+  top: 1rem;
+}
+
+/* ------------------------------------------------------------------ components */
+.glass {
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(14px) saturate(1.25);
+  backdrop-filter: blur(14px) saturate(1.25);
+  border: 1px solid var(--border);
+}
+
+.aurora {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+  -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent);
+  mask-image: linear-gradient(to bottom, #000 55%, transparent);
+}
+.aurora::before,
+.aurora::after {
+  content: "";
+  position: absolute;
+  width: 60vmax;
+  height: 60vmax;
+  border-radius: 9999px;
+  filter: blur(90px);
+  opacity: 0.32;
+}
+.aurora::before {
+  background: radial-gradient(circle at 30% 30%, #2dd4bf, transparent 62%);
+  top: -28vmax;
+  left: -12vmax;
+  animation: aurora-a 24s ease-in-out infinite alternate;
+}
+.aurora::after {
+  background: radial-gradient(circle at 70% 70%, #818cf8, transparent 62%);
+  top: -22vmax;
+  right: -18vmax;
+  animation: aurora-b 28s ease-in-out infinite alternate;
+}
+.dark .aurora::before,
+.dark .aurora::after {
+  opacity: 0.22;
+}
+@keyframes aurora-a {
+  to {
+    transform: translate3d(10vmax, 7vmax, 0) scale(1.12);
+  }
+}
+@keyframes aurora-b {
+  to {
+    transform: translate3d(-9vmax, 9vmax, 0) scale(1.08);
+  }
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+/* Respect prefers-reduced-motion everywhere (Framer Motion components also check it in JS). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -65,19 +65,38 @@ def build_graph(result: DetectionResult, terms_per_cluster: int = 8) -> dict:
 
 
 def match_planted(result: DetectionResult, cohort: Cohort, min_jaccard: float = 0.5) -> list[dict]:
-    """Simulated truth vs findings: best Jaccard overlap between each planted group and any SIGNIFICANT cluster."""
+    """Simulated truth vs findings, with three outcomes per planted group.
+
+    recovered              : a SIGNIFICANT cluster overlaps the group with Jaccard > min_jaccard (strict, as in the benchmark)
+    found_not_significant  : a tested but non-significant cluster does (reported with its q-value)
+    not_found              : no tested cluster does
+    """
     labels = cohort.labels()
+
+    def best(truth: set[int], clusters: list[ClusterResult]) -> tuple[float, ClusterResult | None]:
+        top, top_c = 0.0, None
+        for c in clusters:
+            mem = set(c.members.tolist())
+            j = len(truth & mem) / len(truth | mem)
+            if j > top:
+                top, top_c = j, c
+        return top, top_c
+
     out = []
     for g in cohort.planted:
         truth = set((labels == g.index).nonzero()[0].tolist())
-        best, best_id = 0.0, None
-        for c in result.significant():
-            mem = set(c.members.tolist())
-            j = len(truth & mem) / len(truth | mem)
-            if j > best:
-                best, best_id = j, c.cluster_id
-        out.append({"disease_id": g.disease_id, "disease_name": g.disease_name, "size": g.size,
-                    "recovered": best >= min_jaccard, "best_jaccard": round(best, 3), "matched_cluster": best_id})
+        sig_j, sig_c = best(truth, result.significant())
+        any_j, any_c = best(truth, result.clusters)
+        recovered = sig_j > min_jaccard
+        found = any_j > min_jaccard and any_c is not None
+        out.append({
+            "disease_id": g.disease_id, "disease_name": g.disease_name, "size": g.size,
+            "recovered": recovered, "best_jaccard": round(sig_j, 3),
+            "matched_cluster": sig_c.cluster_id if recovered and sig_c else None,
+            "status": "recovered" if recovered else "found_not_significant" if found else "not_found",
+            "found_as_cluster": any_c.cluster_id if found else None,
+            "found_jaccard": round(any_j, 3) if found else None,
+            "found_q_value": round(any_c.q_value, 4) if found else None})
     return out
 
 
