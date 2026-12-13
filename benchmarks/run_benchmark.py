@@ -105,7 +105,7 @@ def main() -> None:
     summary = report.summarize(results)
 
     out.mkdir(parents=True, exist_ok=True)
-    (out / "benchmark.json").write_text(json.dumps(summary, indent=1))
+    (out / "benchmark.json").write_text(json.dumps(report.clean_json(summary), indent=1, allow_nan=False))
     (out / "benchmark.md").write_text(report.render_markdown(summary), encoding="utf-8")
     made = report.make_plots(summary, out / "plots")
     print(f"\nWrote {out / 'benchmark.md'}, benchmark.json and {len(made)} plots in {out / 'plots'}")

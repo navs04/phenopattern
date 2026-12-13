@@ -48,6 +48,17 @@ def md_table(headers: list[str], rows: list[list]) -> str:
     return "\n".join(out) + "\n"
 
 
+def clean_json(obj):
+    """Recursively replace NaN / +-Infinity with None so the output is strict JSON (browsers and FastAPI reject NaN)."""
+    if isinstance(obj, float):
+        return obj if math.isfinite(obj) else None
+    if isinstance(obj, dict):
+        return {k: clean_json(v) for k, v in obj.items()}
+    if isinstance(obj, (list, tuple)):
+        return [clean_json(v) for v in obj]
+    return obj
+
+
 def ok(trials: list[dict]) -> list[dict]:
     return [t for t in trials if "error" not in t]
 

@@ -23,6 +23,11 @@ PLOT_NAME_RE = re.compile(r"^[a-z0-9_]{1,40}\.png$")
 REQUIRED_FILES = ("clusters.json", "terms.json", "cohort_ic.json", "cohort_summary.json", "graph.json")
 
 
+def _non_finite(_constant: str) -> None:
+    """json.loads hook: NaN / Infinity / -Infinity (not valid JSON, but Python writes them) become null."""
+    return None
+
+
 class DataError(RuntimeError):
     """Raised at startup when required result files are missing or unreadable."""
 
@@ -57,7 +62,7 @@ class DataStore:
 
         def read(name: str):
             try:
-                return json.loads((data_dir / name).read_text(encoding="utf-8"))
+                return json.loads((data_dir / name).read_text(encoding="utf-8"), parse_constant=_non_finite)
             except (OSError, json.JSONDecodeError) as e:
                 raise DataError(f"Could not read {name}: {e}") from e
 

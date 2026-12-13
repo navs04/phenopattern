@@ -125,3 +125,12 @@ def test_similarity_is_bounded(store):
     for terms in ([FOCAL], [SEIZ, ARACH], [FOCAL, TONIC, ARACH, VIS]):
         for r in match_clusters(store, terms, significant_only=False):
             assert 0 < r["similarity"] <= 1
+
+
+def test_non_finite_numbers_in_result_files_become_null_and_stay_serialisable(tmp_path):
+    """Regression: benchmark.json can contain NaN (a Wilson interval for n = 0). FastAPI refuses to serve NaN."""
+    make_data(tmp_path)
+    (tmp_path / "benchmark.json").write_text('{"meta": {"preset": "x"}, "rate": {"k": 0, "n": 0, "rate": null, "lo": NaN, "hi": NaN, "big": Infinity}}')
+    s = DataStore.load(tmp_path)
+    assert s.benchmark["rate"]["lo"] is None and s.benchmark["rate"]["big"] is None
+    assert json.dumps(s.benchmark, allow_nan=False)                      # strict JSON works

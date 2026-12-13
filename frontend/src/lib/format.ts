@@ -139,3 +139,33 @@ export function headlineFromBenchmark(summary: unknown): BenchmarkHeadline | nul
   if (n === 0 || pipe == null || plain == null || f == null) return null;
   return { preset: String(obj(s.meta)?.preset ?? "unknown"), nullRate: k / n, nullDatasets: n, recall: pipe, plainRecall: plain, fdp: f };
 }
+
+export type OutcomeTone = "success" | "warning" | "muted";
+
+/** One planted group's fate, in words. Falls back to the older boolean `recovered` if `status` is absent. */
+export function plantedOutcome(p: {
+  recovered: boolean;
+  status?: "recovered" | "found_not_significant" | "not_found";
+  found_as_cluster?: string | null;
+  found_q_value?: number | null;
+  matched_cluster?: string | null;
+}): { label: string; tone: OutcomeTone; detail: string; cluster: string | null } {
+  const status = p.status ?? (p.recovered ? "recovered" : "not_found");
+  if (status === "recovered") {
+    return { label: "Recovered", tone: "success", detail: "A significant cluster matches this group.", cluster: p.matched_cluster ?? p.found_as_cluster ?? null };
+  }
+  if (status === "found_not_significant") {
+    const q = p.found_q_value != null ? ` (q = ${formatQ(p.found_q_value)})` : "";
+    return { label: "Found, not significant", tone: "warning", detail: `Clustered together, but not strongly enough to rule out chance${q}.`, cluster: p.found_as_cluster ?? null };
+  }
+  return { label: "Not found", tone: "muted", detail: "No cluster matches this group.", cluster: null };
+}
+
+/** Split "plain **bold** plain" into segments so the UI can render <strong> without dangerouslySetInnerHTML. */
+export function splitBold(text: string): { text: string; bold: boolean }[] {
+  const out: { text: string; bold: boolean }[] = [];
+  text.split(/\*\*/).forEach((part, i) => {
+    if (part) out.push({ text: part, bold: i % 2 === 1 });
+  });
+  return out;
+}

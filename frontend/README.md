@@ -16,9 +16,10 @@ Open the site at `http://localhost:3000` (the API allows that origin and `http:/
 
 ## Structure
 ```
-src/app/            routes: / , /clusters , /clusters/[id] , /try , /how-it-works , /benchmark (last three arrive in step 6b)
-src/components/     ui/ (button, card, badge, skeleton, icons), layout/, landing/, clusters/, motion/, feedback/
-src/lib/            api.ts (typed client), queries.ts (TanStack hooks), retry.ts, wake.ts, format.ts, graph-layout.ts, types.ts
+src/app/            routes: / , /clusters , /clusters/[id] , /try , /how-it-works , /benchmark
+src/components/     ui/ (button, card, badge, skeleton, icons), layout/, landing/, clusters/, match/, how/, benchmark/, motion/, feedback/
+src/lib/            api.ts (typed client), queries.ts (TanStack hooks), retry.ts, wake.ts, format.ts, graph-layout.ts,
+                    picker.ts, toy-null.ts, benchmark.ts (parser), limitations.ts, types.ts
 src/design/tokens.ts + src/app/globals.css   design tokens (CSS variables; light and dark)
 tests/              node:test tests for everything in src/lib plus the colour tokens
 ```
@@ -38,11 +39,12 @@ tests/              node:test tests for everything in src/lib plus the colour to
 * **UI components are shadcn/ui-style but hand-written** (class-variance-authority + tailwind-merge) because the shadcn CLI needs
   network access. `npx shadcn add button card badge` would replace them.
 * **Icons are inline SVG**, not an icon package.
+* **Charts use Recharts** (benchmark page only). Each chart is paired with the same numbers as an HTML table, and renders after mount because Recharts needs a measured container.
 * **Lint is not configured yet** (`npm run typecheck` is the gate). **No Content-Security-Policy yet** (Next's inline scripts make a
   correct CSP a separate task). Filters are not synced to the URL.
 
 ## What was and was not verified before you got this
 Verified by the author: the logic tests, a strict TypeScript check of all source with stubbed third-party types, and server-side
-rendering of every component in loading/error/empty/success states against realistic data. **Not verified:** a real `next build`,
+rendering of every component in loading/error/empty/success states against realistic data. The step-6a build was run by the user (`next build` passed on Next 15.5). **Not verified for 6b:** a real `next build`,
 Tailwind v4 output, Framer Motion/Next/TanStack API usage against the real packages, visual appearance, and pointer/keyboard
 interaction in a browser. Those are what your first `npm run build` and `npm run dev` check.

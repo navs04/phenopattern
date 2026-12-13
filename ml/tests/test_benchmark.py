@@ -317,3 +317,13 @@ def test_resume_cache_is_invalidated_by_version_or_spec_changes(tmp_path):
     assert len(calls) == 5                                              # corrupt file -> recomputed
     rb.cached_stage(path, specs, run, resume=False)
     assert len(calls) == 6                                              # no --resume -> always recompute
+
+
+def test_clean_json_removes_non_finite_numbers():
+    import json
+    raw = {"a": float("nan"), "b": [1.0, float("inf"), {"c": float("-inf")}], "d": (0.5, "x"), "e": None}
+    cleaned = report.clean_json(raw)
+    assert cleaned == {"a": None, "b": [1.0, None, {"c": None}], "d": [0.5, "x"], "e": None}
+    json.dumps(cleaned, allow_nan=False)                                # strict JSON now works
+    lo, hi = metrics.wilson(0, 0)                                       # the real source of NaN in the report
+    assert json.dumps(report.clean_json({"lo": lo, "hi": hi}), allow_nan=False) == '{"lo": null, "hi": null}'
