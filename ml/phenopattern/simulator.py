@@ -34,7 +34,7 @@ runs and would otherwise make 'same seed' produce different cohorts.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Iterable, Sequence
+from typing import Iterable
 
 import numpy as np
 

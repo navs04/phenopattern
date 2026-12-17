@@ -1,7 +1,6 @@
 import json
 import re
 
-import numpy as np
 
 from phenopattern.export import DISCLAIMER, match_planted, write_results
 from tests.test_detect import ONTO, planted

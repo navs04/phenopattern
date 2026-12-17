@@ -1,4 +1,3 @@
-import hashlib
 import os
 import subprocess
 import sys
@@ -9,7 +8,7 @@ import pytest
 
 from phenopattern.ontology import ROOT_ID
 from phenopattern.simulator import (
-    DEFAULT_COMMON_SYMPTOMS, GroupSpec, NoiseConfig, SimConfig,
+    GroupSpec, NoiseConfig, SimConfig,
     build_resources, resolve_common_pool, simulate,
 )
 from tests.synth import make_synth

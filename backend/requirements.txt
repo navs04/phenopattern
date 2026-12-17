@@ -1,4 +1,4 @@
-# Runtime dependencies only (keeps the Render free-tier image small). Versions are MINIMUMS:
-# after your first successful local run, pin the exact versions you tested (pip freeze) before deploying.
+# Runtime dependencies only (keeps the Render free-tier image small). The Dockerfile installs with
+# constraints.txt to reproduce the exact runtime versions recorded there.
 fastapi>=0.110,<1.0
 uvicorn>=0.27,<1.0

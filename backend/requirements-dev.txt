@@ -1,7 +1,6 @@
 -r requirements.txt
 pytest>=8
-# Starlette's TestClient prefers httpx2 in newer releases and falls back to httpx (with a deprecation
-# warning) in older ones. Declaring both works with either; pin exact versions after your first green run.
+# Test client packages are development-only and are not installed in the runtime image.
 httpx>=0.26
 httpx2
 # the contract test imports the ML package; install its dependencies too:

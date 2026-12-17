@@ -312,7 +312,7 @@ def render_markdown(S: dict) -> str:
     m = S["meta"]
     L = []
     L.append("# PhenoPattern benchmark report\n")
-    L.append(f"> **Research prototype. SIMULATED patients only.** Not medical advice; no clinical validity is claimed.\n")
+    L.append("> **Research prototype. SIMULATED patients only.** Not medical advice; no clinical validity is claimed.\n")
     L.append(f"- Data: **{m['source']}**  |  preset: **{m['preset']}**  |  permutations per run: **{m['B']}**  |  commit: `{m['commit']}`")
     L.append(f"- Runs: {S['runtime']['n_trials']} datasets ({S['runtime']['n_errors']} errors)  |  wall time {m['wall_s'] / 60:.1f} min on {m['workers']} worker(s)  |  {m['date']}")
     if m["preset"] == "smoke":

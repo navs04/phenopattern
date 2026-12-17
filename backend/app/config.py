@@ -7,6 +7,7 @@ RATE_DEFAULT_PER_MIN  requests per IP per minute for data endpoints (default 120
 RATE_SEARCH_PER_MIN   autosuggest (called while typing) (default 180)
 RATE_MATCH_PER_MIN    /match (default 20)
 TRUST_PROXY_HEADERS   "true" to read the client IP from X-Forwarded-For (only behind a proxy you trust)
+TRUSTED_PROXY_HOPS    positive entry position counted from the RIGHT in X-Forwarded-For (default 1)
 """
 from __future__ import annotations
 
@@ -50,6 +51,7 @@ class Settings:
     rate_search_per_min: int = 180
     rate_match_per_min: int = 20
     trust_proxy_headers: bool = False
+    trusted_proxy_hops: int = 1
     max_body_bytes: int = 4096
 
     @classmethod
@@ -66,4 +68,5 @@ class Settings:
             rate_search_per_min=_int(env, "RATE_SEARCH_PER_MIN", 180),
             rate_match_per_min=_int(env, "RATE_MATCH_PER_MIN", 20),
             trust_proxy_headers=env.get("TRUST_PROXY_HEADERS", "").strip().lower() in ("1", "true", "yes"),
+            trusted_proxy_hops=_int(env, "TRUSTED_PROXY_HOPS", 1, lo=1, hi=32),
         )

@@ -10,6 +10,7 @@ restart and is not shared if you run several workers (fine for a single free-tie
 from __future__ import annotations
 
 import math
+import ipaddress
 import threading
 import time
 from collections import OrderedDict, deque
@@ -53,16 +54,21 @@ class RateLimiter:
         return len(self._hits)
 
 
-def client_ip(headers: Mapping[str, str], client_host: str | None, trust_proxy: bool) -> str:
+def client_ip(headers: Mapping[str, str], client_host: str | None, trust_proxy: bool,
+              trusted_proxy_hops: int = 1) -> str:
     """Key used for rate limiting.
 
-    X-Forwarded-For is trivially spoofable by clients, so it is only read when explicitly
-    enabled (TRUST_PROXY_HEADERS) because the service sits behind a proxy that sets it. Verify
-    your host's behaviour before enabling (see DEPLOYMENT.md).
+    When enabled, select a configured hop counted from the RIGHT. Proxies append the
+    connecting visitor address to X-Forwarded-For; taking the leftmost entry trusts spoofable
+    caller input. Render appends the visitor address, so its safe setting is hop 1.
     """
     if trust_proxy:
         xff = headers.get("x-forwarded-for", "")
-        first = xff.split(",")[0].strip()
-        if first:
-            return first[:64]
+        entries = [item.strip() for item in xff.split(",")]
+        if 1 <= trusted_proxy_hops <= len(entries):
+            candidate = entries[-trusted_proxy_hops]
+            try:
+                return str(ipaddress.ip_address(candidate))
+            except ValueError:
+                pass
     return (client_host or "unknown")[:64]
